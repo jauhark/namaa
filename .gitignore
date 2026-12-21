@@ -1,0 +1,16 @@
+# Private project docs, hardware notes, CAD, and local workspace data
+docs/
+electronics/
+cad/
+obsidian/
+.obsidian/
+.vscode/
+AGENTS.md
+
+# Local OTA upload overrides (optional PlatformIO local password file)
+firmware/platformio_override.ini
+
+# OS & editor junk
+.DS_Store
+Thumbs.db
+*.swp
