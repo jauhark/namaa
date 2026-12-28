@@ -29,7 +29,7 @@ void saveCurrentState(bool incrementResetCounter) {
     snap.fanPct = gFanPwm.percent();
     snap.fanFreqHz = static_cast<uint16_t>(gFanPwm.frequencyHz());
     snap.fanPwmEnabled = gFanPwm.isPwmEnabled();
-    snap.pumpOn = gPumpRelay.isOn();
+    snap.pumpOn = false;  // Safety: never persist pump ON across resets or OTA
     snap.selfResetCount = incrementResetCounter
                               ? static_cast<uint16_t>(gSavedState.selfResetCount + 1U)
                               : gSavedState.selfResetCount;
@@ -102,13 +102,12 @@ void setup() {
         gFanPwm.setFrequencyHz(gSavedState.fanFreqHz);
         gFanPwm.setPwmEnabled(gSavedState.fanPwmEnabled);
         gFanPwm.setPercent(gSavedState.fanPct);
-        gPumpRelay.set(gSavedState.pumpOn);
-        AppLog::boot("Resumed state: LED=%u%%, Fan=%u%% (%s %uHz), Pump=%s (auto-resets=%u)",
+        gPumpRelay.set(false);  // Safety: water pump is always OFF on reset/boot
+        AppLog::boot("Resumed state: LED=%u%%, Fan=%u%% (%s %uHz), Pump=OFF (safety lock, auto-resets=%u)",
                      gGrowLed.percent(),
                      gFanPwm.percent(),
                      gFanPwm.isPwmEnabled() ? "PWM" : "Direct",
                      static_cast<unsigned>(gFanPwm.frequencyHz()),
-                     gPumpRelay.isOn() ? "ON" : "OFF",
                      static_cast<unsigned>(gSavedState.selfResetCount));
     } else {
         AppLog::boot("Fresh start — all loads initialized OFF");
