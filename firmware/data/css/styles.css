@@ -62,20 +62,18 @@ code {
   box-shadow: var(--shadow-shell);
 }
 
-/* ===== ZENTARA FULL-BLEED COBALT 3D HERO ===== */
+/* ===== COMPACT COBALT 3D HERO BAR (DEV PANEL) ===== */
 .hero {
   position: relative;
   overflow: hidden;
-  border-radius: 26px;
-  min-height: 410px;
-  padding: 1.35rem 1.65rem 1.65rem;
+  border-radius: 24px;
+  padding: 1.25rem 1.55rem 1.35rem;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
-  gap: 2.2rem;
+  gap: 1.15rem;
   color: #ffffff;
   background: linear-gradient(135deg, #131d63 0%, #1e3bb8 55%, #2563eb 100%);
-  box-shadow: 0 24px 48px -28px rgba(23, 37, 122, 0.72);
+  box-shadow: 0 20px 40px -26px rgba(23, 37, 122, 0.72);
 }
 
 .hero-bg {
@@ -84,22 +82,59 @@ code {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  opacity: 0.78;
+  opacity: 0.72;
   pointer-events: none;
 }
 
 .hero-scrim {
   position: absolute;
   inset: 0;
-  background:
-    linear-gradient(180deg, rgba(15, 23, 74, 0.42) 0%, rgba(20, 35, 112, 0.25) 45%, rgba(15, 23, 74, 0.72) 100%);
+  background: linear-gradient(180deg, rgba(15, 23, 74, 0.45) 0%, rgba(15, 23, 74, 0.65) 100%);
   pointer-events: none;
 }
 
 .hero-nav,
-.hero-body {
+.hero-telemetry {
   position: relative;
   z-index: 1;
+}
+
+.brand-sub {
+  display: block;
+  font-size: 0.7rem;
+  color: rgba(255, 255, 255, 0.74);
+  margin-top: 0.06rem;
+}
+
+.hero-telemetry {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.tele-chip {
+  padding: 0.65rem 0.95rem;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.13);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  font-variant-numeric: tabular-nums;
+}
+
+.tele-chip .gk {
+  display: block;
+  font-size: 0.64rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: rgba(255, 255, 255, 0.72);
+}
+
+.tele-chip strong {
+  display: block;
+  margin-top: 0.15rem;
+  font-size: 0.95rem;
+  font-weight: 700;
 }
 
 .hero-nav {
@@ -578,42 +613,19 @@ code {
   transform: rotate(180deg);
 }
 
-.bento-photo {
+.bento-visual {
   border-radius: 26px;
   overflow: hidden;
   background: var(--surface-soft);
   border: 1px solid var(--border);
-  display: grid;
-  grid-template-columns: 0.95fr 1.05fr;
-  min-height: 270px;
+  min-height: 250px;
 }
 
-.bento-photo-img {
+.bento-visual-img {
   width: 100%;
   height: 100%;
   object-fit: cover;
   display: block;
-}
-
-.bento-photo-cap {
-  padding: 1.4rem 1.35rem;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-}
-
-.bento-photo-cap h3 {
-  margin: 0.2rem 0 0.5rem;
-  font-size: 1.2rem;
-  font-weight: 700;
-  letter-spacing: -0.02em;
-}
-
-.bento-photo-cap p {
-  margin: 0;
-  font-size: 0.82rem;
-  line-height: 1.55;
-  color: var(--muted);
 }
 
 /* ===== NUMBERED ACTUATOR CARDS (01 / 02 / 03) ===== */
@@ -1410,26 +1422,15 @@ code {
 
 /* ===== RESPONSIVE ===== */
 @media (max-width: 960px) {
-  .hero-body,
-  .editorial-intro,
   .bento-two,
   .actuator-grid,
   .mem-grid,
   .power-grid {
     grid-template-columns: 1fr;
   }
-  .hero-right {
-    align-items: flex-start;
-  }
-  .hero-card {
-    width: 100%;
-    max-width: 340px;
-  }
-  .bento-photo {
-    grid-template-columns: 1fr;
-  }
-  .bento-photo-img {
-    height: 200px;
+  .bento-visual {
+    height: 210px;
+    min-height: 210px;
   }
 }
 
@@ -1437,5 +1438,6 @@ code {
   body { padding: 0.65rem; }
   .site-shell { padding: 0.85rem; border-radius: 22px; }
   .hero { padding: 1.1rem; border-radius: 20px; }
+  .hero-telemetry { grid-template-columns: 1fr; }
   .wifi-form { grid-template-columns: 1fr; }
 }

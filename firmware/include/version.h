@@ -5,5 +5,5 @@
 // files under firmware/data/ change (flashing LittleFS clears /logs.jsonl).
 // Record every change in firmware/CHANGELOG.md.
 
-constexpr char FIRMWARE_VERSION[]   = "1.2.0";
-constexpr char FILESYSTEM_VERSION[] = "1.2.0";
+constexpr char FIRMWARE_VERSION[]   = "1.2.1";
+constexpr char FILESYSTEM_VERSION[] = "1.2.1";

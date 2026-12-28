@@ -4,12 +4,12 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light">
-  <title>NAMAA · Smart Hydroponics Studio</title>
+  <title>NAMAA · ESP-12E Dev Panel</title>
   <link rel="stylesheet" href="/css/styles.css">
 </head>
 <body>
   <main class="site-shell">
-    <!-- Full-Bleed Zentara-Style Cobalt 3D Hero -->
+    <!-- Cobalt 3D Header Bar (Dev Panel) -->
     <header class="hero">
       <img class="hero-bg" src="/img/hero-bg.jpg" alt="" aria-hidden="true">
       <div class="hero-scrim" aria-hidden="true"></div>
@@ -21,7 +21,10 @@
               <path d="M12 2L4 7v10l8 5 8-5V7l-8-5z"/><path d="M12 22V12"/><path d="M20 7l-8 5-8-5"/>
             </svg>
           </span>
-          <span class="brand-name">NAMAA</span>
+          <div>
+            <span class="brand-name">NAMAA</span>
+            <span class="brand-sub">ESP-12E Dev Panel</span>
+          </div>
           <span class="dot" aria-hidden="true"></span>
         </div>
 
@@ -40,46 +43,10 @@
         </button>
       </nav>
 
-      <div class="hero-body">
-        <div class="hero-left">
-          <div class="glass-stat">
-            <span class="glass-badge">LIVE TELEMETRY</span>
-            <div class="glass-metrics">
-              <div><span class="gk">IP</span><strong id="ipVal">—</strong></div>
-              <div><span class="gk">Signal</span><strong id="rssiVal">—</strong></div>
-              <div><span class="gk">Uptime</span><strong id="uptimeVal">—</strong></div>
-            </div>
-            <p class="glass-note">ESP-12E node running locally with automated Wi-Fi recovery &amp; GitHub Cloud OTA.</p>
-          </div>
-
-          <h1 class="hero-title">
-            Precision climate<br>
-            built for
-            <span class="title-icon" aria-hidden="true">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
-                <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
-              </svg>
-            </span>
-            growth
-          </h1>
-        </div>
-
-        <div class="hero-right">
-          <p class="hero-blurb">
-            Automated lighting, low-frequency airflow, water circulation, and real-time microclimate sensing — unified in one responsive studio.
-          </p>
-
-          <div class="hero-card">
-            <img class="hero-card-img" src="/img/grow-pod.jpg" alt="NAMAA indoor hydroponic pod">
-            <div class="hero-card-overlay">
-              <div>
-                <strong>NAMAA Pod · v1.2.0</strong>
-                <span>ESP-12E · 2.4 GHz STA</span>
-              </div>
-              <span class="hero-card-arrow" aria-hidden="true">↗</span>
-            </div>
-          </div>
-        </div>
+      <div class="hero-telemetry" aria-label="Device Telemetry">
+        <div class="tele-chip"><span class="gk">IP Address</span><strong id="ipVal">—</strong></div>
+        <div class="tele-chip"><span class="gk">Wi-Fi Signal</span><strong id="rssiVal">—</strong></div>
+        <div class="tele-chip"><span class="gk">Uptime</span><strong id="uptimeVal">—</strong></div>
       </div>
     </header>
 
@@ -87,9 +54,9 @@
     <section id="wifiDrawer" class="wifi-drawer" aria-label="Wi-Fi and OTA Settings" hidden>
       <div class="drawer-head">
         <div>
-          <span class="eyebrow">CONNECTIVITY &amp; DELIVERY</span>
-          <h2>Wi-Fi &amp; Over-the-Air Updates</h2>
-          <span id="wifiDrawerSub" class="muted-sub">Saved to EEPROM (persists across LittleFS uploads)</span>
+          <span class="eyebrow">CONNECTIVITY &amp; OTA</span>
+          <h2>Wi-Fi &amp; Firmware Updates</h2>
+          <span id="wifiDrawerSub" class="muted-sub">Saved to EEPROM</span>
         </div>
         <div class="btn-row">
           <button id="scanWifiBtn" type="button" class="btn-secondary">Scan 2.4 GHz</button>
@@ -118,7 +85,7 @@
       <div class="ota-bar">
         <div>
           <strong class="ota-title">GitHub Cloud OTA</strong>
-          <span id="cloudOtaMeta" class="muted-sub">v1.2.0 · jauhark/namaa</span>
+          <span id="cloudOtaMeta" class="muted-sub">v1.2.1 · jauhark/namaa</span>
         </div>
         <div class="btn-row">
           <button id="checkOtaBtn" type="button" class="btn-secondary">Check GitHub</button>
@@ -129,34 +96,18 @@
 
     <!-- MAIN OVERVIEW VIEW -->
     <div id="viewControls" role="tabpanel" aria-labelledby="tabControls">
-      <!-- Editorial Section 1: Climate & Environment (Zentara "Who We Are" Split + Bento) -->
-      <section class="editorial-section" aria-label="Climate and Environment">
-        <div class="editorial-intro">
-          <div class="editorial-side">
-            <span class="eyebrow">01 · MICROCLIMATE</span>
-            <div class="circle-badges">
-              <span class="circle-badge" aria-hidden="true">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M14 14.76V3.5a2.5 2.5 0 0 0-5 0v11.26a4.5 4.5 0 1 0 5 0z"/>
-                </svg>
-              </span>
-              <span class="circle-badge circle-text">
-                <strong>2.5s</strong>
-                <span>live poll</span>
-              </span>
-            </div>
+      <!-- Section 1: Temperature & Humidity -->
+      <section class="editorial-section" aria-label="Temperature and Humidity">
+        <div class="section-head">
+          <div>
+            <span class="eyebrow">01 · SENSOR · D5</span>
+            <h2>Temperature &amp; Humidity</h2>
           </div>
-
-          <div class="editorial-copy">
-            <h2>Live environment telemetry tuned for vigorous canopy growth</h2>
-            <p>
-              Continuous DHT22 air temperature and relative humidity tracking on <code>D5</code> with a rolling 60-sample on-chip history and instant amplitude zoom.
-            </p>
-          </div>
+          <span class="pill">DHT22 · 2.5 s poll</span>
         </div>
 
         <div class="bento-two">
-          <!-- Vivid Cobalt 3D Bento Card (Zentara 120+ style) -->
+          <!-- Vivid Cobalt Readout Card -->
           <button
             id="dhtTile"
             type="button"
@@ -167,7 +118,7 @@
             <img class="bento-cobalt-art" src="/img/cobalt-ring.jpg" alt="" aria-hidden="true">
             <div class="bento-cobalt-content">
               <div class="bento-top-row">
-                <span class="bento-kicker">DHT22 SENSOR · D5</span>
+                <span class="bento-kicker">DHT22 LIVE</span>
                 <span id="dhtBadge" class="pill-glass">
                   <span class="pill-dot"></span>
                   <span id="dhtBadgeText">Reading…</span>
@@ -177,11 +128,11 @@
               <div class="hero-metrics-row">
                 <div class="big-metric">
                   <span class="big-num"><span id="tempVal">--.-</span><span class="big-unit">&deg;C</span></span>
-                  <span class="big-label">Air Temperature</span>
+                  <span class="big-label">Temperature</span>
                 </div>
                 <div class="big-metric">
                   <span class="big-num"><span id="humVal">--.-</span><span class="big-unit">%</span></span>
-                  <span class="big-label">Relative Humidity</span>
+                  <span class="big-label">Humidity</span>
                 </div>
               </div>
 
@@ -196,14 +147,9 @@
             </div>
           </button>
 
-          <!-- Crisp Studio Photo & Quick Summary Card -->
-          <div class="bento-photo">
-            <img class="bento-photo-img" src="/img/grow-pod.jpg" alt="Indoor hydroponic canopy">
-            <div class="bento-photo-cap">
-              <span class="eyebrow">ACTIVE CHAMBER</span>
-              <h3>Balanced VPD &amp; Airflow</h3>
-              <p>Click the cobalt telemetry card to inspect live temperature &amp; humidity curves with min–max amplitude zoom.</p>
-            </div>
+          <!-- Clean Temperature & Humidity Visual Card -->
+          <div class="bento-visual" aria-label="Temperature and humidity visual">
+            <img class="bento-visual-img" src="/img/climate-visual.jpg" alt="Temperature and humidity sensor visual">
           </div>
         </div>
 
@@ -211,8 +157,8 @@
         <section id="dhtGraphDrawer" class="graph-drawer" aria-label="DHT22 Time Graph" hidden>
           <div class="drawer-head">
             <div>
-              <span class="eyebrow">ROLLING 60-SAMPLE BUFFER</span>
-              <h2>DHT22 Time-Series Graph</h2>
+              <span class="eyebrow">60-SAMPLE RING BUFFER</span>
+              <h2>DHT22 Time Graph</h2>
               <span id="graphMeta" class="muted-sub">Live rolling window</span>
             </div>
 
@@ -248,14 +194,13 @@
         </section>
       </section>
 
-      <!-- Editorial Section 2: Actuator Controls (Zentara Numbered 01 / 02 / 03 Cards) -->
+      <!-- Section 2: Actuator Controls -->
       <section class="editorial-section" aria-label="Hardware Actuators">
         <div class="section-head">
           <div>
-            <span class="eyebrow">02 · HARDWARE ACTUATORS</span>
-            <h2>Precision power &amp; climate control</h2>
+            <span class="eyebrow">02 · ACTUATORS</span>
+            <h2>Output Controls</h2>
           </div>
-          <p class="section-desc">Independent hardware-timer PWM channels and glitch-free opto-isolated switching with EEPROM state resume.</p>
         </div>
 
         <div class="actuator-grid">
@@ -278,7 +223,7 @@
                   </svg>
                 </div>
                 <div>
-                  <label class="control-label" for="growSlider">Grow Light Strip</label>
+                  <label class="control-label" for="growSlider">Grow Light</label>
                   <span class="control-sub">L298N Ch B · OUT4 (+) / OUT3 (−)</span>
                 </div>
               </div>
@@ -326,7 +271,7 @@
                   </svg>
                 </div>
                 <div>
-                  <label class="control-label" for="fanSlider">12 V Cooling Fan</label>
+                  <label class="control-label" for="fanSlider">Cooling Fan</label>
                   <span id="fanModeSub" class="control-sub">L298N Ch A (D2) · PWM Chopping</span>
                 </div>
               </div>
@@ -399,7 +344,7 @@
             </div>
 
             <div class="pump-footer">
-              <span class="pump-note">Opto-isolated SRD-05VDC-SL-C · Active-LOW glitch-free boot</span>
+              <span class="pump-note">SRD-05VDC-SL-C · Active-LOW</span>
               <input
                 id="pumpSwitch"
                 class="switch-input"
@@ -413,14 +358,14 @@
         </div>
       </section>
 
-      <!-- Editorial Section 3: Chip Memory & Storage Telemetry -->
+      <!-- Section 3: Chip Memory & Storage -->
       <section class="editorial-section" aria-label="ESP-12E Memory and Storage">
         <div class="section-head">
           <div>
-            <span class="eyebrow">03 · SYSTEM RESOURCES</span>
-            <h2>Chip memory &amp; storage health</h2>
+            <span class="eyebrow">03 · ESP-12E RESOURCES</span>
+            <h2>Chip Memory &amp; Storage</h2>
           </div>
-          <span id="memChipBadge" class="pill live">4 MB Flash · v1.2.0</span>
+          <span id="memChipBadge" class="pill live">4 MB Flash · v1.2.1</span>
         </div>
 
         <div class="mem-grid">
@@ -495,7 +440,7 @@
       <div class="section-head">
         <div>
           <span class="eyebrow">DIAGNOSTICS</span>
-          <h2>Persistent System Logs</h2>
+          <h2>System Logs</h2>
           <span id="logResetMeta" class="muted-sub">Persistent LittleFS history (up to 500 entries)</span>
         </div>
         <div class="btn-row">
@@ -517,11 +462,6 @@
         <div class="pin-empty">Loading logs…</div>
       </div>
     </section>
-
-    <footer class="site-footer">
-      <span>NAMAA Hydroponics · ESP-12E Studio Console</span>
-      <span>GitHub Cloud OTA · <code>jauhark/namaa</code></span>
-    </footer>
 
     <div id="toast" class="toast" role="status" aria-live="polite"></div>
   </main>

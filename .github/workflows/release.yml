@@ -7,6 +7,7 @@ on:
 
 permissions:
   contents: write
+  actions: write
 
 jobs:
   release:
@@ -58,3 +59,14 @@ jobs:
             release_assets/firmware.bin.gz
             release_assets/littlefs.bin.gz
             release_assets/manifest.json
+
+      - name: Clean up obsolete GitHub Actions runs
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api "repos/${GITHUB_REPOSITORY}/actions/runs?per_page=50" \
+            --jq ".workflow_runs[] | select(.id != ${GITHUB_RUN_ID}) | .id" \
+          | while read -r run_id; do
+              echo "Deleting obsolete run ${run_id}"
+              gh api -X DELETE "repos/${GITHUB_REPOSITORY}/actions/runs/${run_id}" || true
+            done
