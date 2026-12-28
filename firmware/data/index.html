@@ -1,0 +1,532 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>NAMAA · Smart Hydroponics Studio</title>
+  <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+  <main class="site-shell">
+    <!-- Full-Bleed Zentara-Style Cobalt 3D Hero -->
+    <header class="hero">
+      <img class="hero-bg" src="/img/hero-bg.jpg" alt="" aria-hidden="true">
+      <div class="hero-scrim" aria-hidden="true"></div>
+
+      <nav class="hero-nav" aria-label="Primary Navigation">
+        <div class="brand">
+          <span class="brand-mark" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 2L4 7v10l8 5 8-5V7l-8-5z"/><path d="M12 22V12"/><path d="M20 7l-8 5-8-5"/>
+            </svg>
+          </span>
+          <span class="brand-name">NAMAA</span>
+          <span class="dot" aria-hidden="true"></span>
+        </div>
+
+        <div class="view-tabs" role="tablist" aria-label="Panel views">
+          <button id="tabControls" type="button" class="tab-btn active" role="tab" aria-selected="true" aria-controls="viewControls">Overview</button>
+          <button id="tabPins" type="button" class="tab-btn" role="tab" aria-selected="false" aria-controls="viewPins">Pinout</button>
+          <button id="tabLogs" type="button" class="tab-btn" role="tab" aria-selected="false" aria-controls="viewLogs">Logs</button>
+        </div>
+
+        <button id="wifiSettingsBtn" type="button" class="cta-white" aria-expanded="false" aria-controls="wifiDrawer">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 20h.01"/><path d="M2 8.82a15 15 0 0 1 20 0"/>
+            <path d="M5 12.859a10 10 0 0 1 14 0"/><path d="M8.5 16.429a5 5 0 0 1 7 0"/>
+          </svg>
+          <span id="wifiChipLabel">Wi-Fi &amp; OTA</span>
+        </button>
+      </nav>
+
+      <div class="hero-body">
+        <div class="hero-left">
+          <div class="glass-stat">
+            <span class="glass-badge">LIVE TELEMETRY</span>
+            <div class="glass-metrics">
+              <div><span class="gk">IP</span><strong id="ipVal">—</strong></div>
+              <div><span class="gk">Signal</span><strong id="rssiVal">—</strong></div>
+              <div><span class="gk">Uptime</span><strong id="uptimeVal">—</strong></div>
+            </div>
+            <p class="glass-note">ESP-12E node running locally with automated Wi-Fi recovery &amp; GitHub Cloud OTA.</p>
+          </div>
+
+          <h1 class="hero-title">
+            Precision climate<br>
+            built for
+            <span class="title-icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
+              </svg>
+            </span>
+            growth
+          </h1>
+        </div>
+
+        <div class="hero-right">
+          <p class="hero-blurb">
+            Automated lighting, low-frequency airflow, water circulation, and real-time microclimate sensing — unified in one responsive studio.
+          </p>
+
+          <div class="hero-card">
+            <img class="hero-card-img" src="/img/grow-pod.jpg" alt="NAMAA indoor hydroponic pod">
+            <div class="hero-card-overlay">
+              <div>
+                <strong>NAMAA Pod · v1.2.0</strong>
+                <span>ESP-12E · 2.4 GHz STA</span>
+              </div>
+              <span class="hero-card-arrow" aria-hidden="true">↗</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Collapsible Wi-Fi & GitHub Cloud OTA Drawer -->
+    <section id="wifiDrawer" class="wifi-drawer" aria-label="Wi-Fi and OTA Settings" hidden>
+      <div class="drawer-head">
+        <div>
+          <span class="eyebrow">CONNECTIVITY &amp; DELIVERY</span>
+          <h2>Wi-Fi &amp; Over-the-Air Updates</h2>
+          <span id="wifiDrawerSub" class="muted-sub">Saved to EEPROM (persists across LittleFS uploads)</span>
+        </div>
+        <div class="btn-row">
+          <button id="scanWifiBtn" type="button" class="btn-secondary">Scan 2.4 GHz</button>
+          <button id="closeWifiBtn" type="button" class="icon-btn" aria-label="Close Wi-Fi settings">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M18 6 6 18"/><path d="m6 6 12 12"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <div id="wifiScanList" class="scan-list" hidden></div>
+
+      <form id="wifiForm" class="wifi-form">
+        <label class="field">
+          <span>Wi-Fi Name (2.4 GHz SSID)</span>
+          <input id="wifiSsidInput" type="text" maxlength="32" required autocomplete="off" placeholder="Enter 2.4 GHz SSID">
+        </label>
+        <label class="field">
+          <span>Password</span>
+          <input id="wifiPassInput" type="password" maxlength="64" autocomplete="new-password" placeholder="Leave blank if open">
+        </label>
+        <button id="saveWifiBtn" type="submit" class="btn-primary">Save &amp; Reboot</button>
+      </form>
+
+      <div class="ota-bar">
+        <div>
+          <strong class="ota-title">GitHub Cloud OTA</strong>
+          <span id="cloudOtaMeta" class="muted-sub">v1.2.0 · jauhark/namaa</span>
+        </div>
+        <div class="btn-row">
+          <button id="checkOtaBtn" type="button" class="btn-secondary">Check GitHub</button>
+          <button id="installOtaBtn" type="button" class="btn-primary" hidden>Install Update</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- MAIN OVERVIEW VIEW -->
+    <div id="viewControls" role="tabpanel" aria-labelledby="tabControls">
+      <!-- Editorial Section 1: Climate & Environment (Zentara "Who We Are" Split + Bento) -->
+      <section class="editorial-section" aria-label="Climate and Environment">
+        <div class="editorial-intro">
+          <div class="editorial-side">
+            <span class="eyebrow">01 · MICROCLIMATE</span>
+            <div class="circle-badges">
+              <span class="circle-badge" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M14 14.76V3.5a2.5 2.5 0 0 0-5 0v11.26a4.5 4.5 0 1 0 5 0z"/>
+                </svg>
+              </span>
+              <span class="circle-badge circle-text">
+                <strong>2.5s</strong>
+                <span>live poll</span>
+              </span>
+            </div>
+          </div>
+
+          <div class="editorial-copy">
+            <h2>Live environment telemetry tuned for vigorous canopy growth</h2>
+            <p>
+              Continuous DHT22 air temperature and relative humidity tracking on <code>D5</code> with a rolling 60-sample on-chip history and instant amplitude zoom.
+            </p>
+          </div>
+        </div>
+
+        <div class="bento-two">
+          <!-- Vivid Cobalt 3D Bento Card (Zentara 120+ style) -->
+          <button
+            id="dhtTile"
+            type="button"
+            class="bento-cobalt"
+            aria-expanded="false"
+            aria-controls="dhtGraphDrawer"
+          >
+            <img class="bento-cobalt-art" src="/img/cobalt-ring.jpg" alt="" aria-hidden="true">
+            <div class="bento-cobalt-content">
+              <div class="bento-top-row">
+                <span class="bento-kicker">DHT22 SENSOR · D5</span>
+                <span id="dhtBadge" class="pill-glass">
+                  <span class="pill-dot"></span>
+                  <span id="dhtBadgeText">Reading…</span>
+                </span>
+              </div>
+
+              <div class="hero-metrics-row">
+                <div class="big-metric">
+                  <span class="big-num"><span id="tempVal">--.-</span><span class="big-unit">&deg;C</span></span>
+                  <span class="big-label">Air Temperature</span>
+                </div>
+                <div class="big-metric">
+                  <span class="big-num"><span id="humVal">--.-</span><span class="big-unit">%</span></span>
+                  <span class="big-label">Relative Humidity</span>
+                </div>
+              </div>
+
+              <div class="bento-cta-row">
+                <span class="cta-white-sm">
+                  <span id="dhtHint">Open Time Graph</span>
+                  <svg class="chevron" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="m6 9 6 6 6-6"/>
+                  </svg>
+                </span>
+              </div>
+            </div>
+          </button>
+
+          <!-- Crisp Studio Photo & Quick Summary Card -->
+          <div class="bento-photo">
+            <img class="bento-photo-img" src="/img/grow-pod.jpg" alt="Indoor hydroponic canopy">
+            <div class="bento-photo-cap">
+              <span class="eyebrow">ACTIVE CHAMBER</span>
+              <h3>Balanced VPD &amp; Airflow</h3>
+              <p>Click the cobalt telemetry card to inspect live temperature &amp; humidity curves with min–max amplitude zoom.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Expandable DHT22 Time-Series Graph Panel -->
+        <section id="dhtGraphDrawer" class="graph-drawer" aria-label="DHT22 Time Graph" hidden>
+          <div class="drawer-head">
+            <div>
+              <span class="eyebrow">ROLLING 60-SAMPLE BUFFER</span>
+              <h2>DHT22 Time-Series Graph</h2>
+              <span id="graphMeta" class="muted-sub">Live rolling window</span>
+            </div>
+
+            <div class="btn-row">
+              <button id="zoomFitBtn" type="button" class="zoom-btn" aria-pressed="false" title="Zoom Y-axis tightly to min/max of window data">Zoom Fit</button>
+              <div class="segmented" role="group" aria-label="Graph series filter">
+                <button type="button" class="seg-btn active" data-series="both">Both</button>
+                <button type="button" class="seg-btn" data-series="temp">Temp</button>
+                <button type="button" class="seg-btn" data-series="hum">Humidity</button>
+              </div>
+              <button id="closeGraphBtn" type="button" class="icon-btn" aria-label="Close time graph">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M18 6 6 18"/><path d="m6 6 12 12"/>
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="canvas-wrap">
+            <canvas id="dhtChart" aria-label="DHT22 temperature and humidity over time"></canvas>
+          </div>
+
+          <div class="graph-summary">
+            <div class="sum-item">
+              <span class="swatch temp"></span>
+              <span>Temp: <strong id="tempSummary">—</strong></span>
+            </div>
+            <div class="sum-item">
+              <span class="swatch hum"></span>
+              <span>Humidity: <strong id="humSummary">—</strong></span>
+            </div>
+          </div>
+        </section>
+      </section>
+
+      <!-- Editorial Section 2: Actuator Controls (Zentara Numbered 01 / 02 / 03 Cards) -->
+      <section class="editorial-section" aria-label="Hardware Actuators">
+        <div class="section-head">
+          <div>
+            <span class="eyebrow">02 · HARDWARE ACTUATORS</span>
+            <h2>Precision power &amp; climate control</h2>
+          </div>
+          <p class="section-desc">Independent hardware-timer PWM channels and glitch-free opto-isolated switching with EEPROM state resume.</p>
+        </div>
+
+        <div class="actuator-grid">
+          <!-- 01: Grow Light -->
+          <div class="studio-card tile-grow" aria-label="Grow Light PWM Control">
+            <div class="card-num-row">
+              <span class="num-pill">01</span>
+              <span class="pill">PWM · D1 · 1 kHz</span>
+            </div>
+
+            <div class="grow-top">
+              <div class="control-info">
+                <div id="growSun" class="bulb sun" aria-hidden="true">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="4"/>
+                    <path d="M12 2v2"/><path d="M12 20v2"/>
+                    <path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/>
+                    <path d="M2 12h2"/><path d="M20 12h2"/>
+                    <path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>
+                  </svg>
+                </div>
+                <div>
+                  <label class="control-label" for="growSlider">Grow Light Strip</label>
+                  <span class="control-sub">L298N Ch B · OUT4 (+) / OUT3 (−)</span>
+                </div>
+              </div>
+              <div class="grow-readout">
+                <span id="growPctVal">0</span><span class="metric-unit">%</span>
+              </div>
+            </div>
+
+            <input
+              id="growSlider"
+              class="pwm-slider"
+              type="range"
+              min="0"
+              max="100"
+              step="1"
+              value="0"
+              aria-label="Grow light brightness percentage"
+            >
+
+            <div class="presets" role="group" aria-label="Brightness presets">
+              <button type="button" class="preset-btn" data-pct="0">Off</button>
+              <button type="button" class="preset-btn" data-pct="25">25%</button>
+              <button type="button" class="preset-btn" data-pct="50">50%</button>
+              <button type="button" class="preset-btn" data-pct="75">75%</button>
+              <button type="button" class="preset-btn" data-pct="100">100%</button>
+            </div>
+          </div>
+
+          <!-- 02: Cooling Fan -->
+          <div class="studio-card" aria-label="Cooling Fan Control">
+            <div class="card-num-row">
+              <span class="num-pill">02</span>
+              <div class="segmented segmented-sm" role="group" aria-label="Fan drive mode">
+                <button id="fanModePwmBtn" type="button" class="seg-btn active" data-fan-mode="pwm">PWM</button>
+                <button id="fanModeDirectBtn" type="button" class="seg-btn" data-fan-mode="direct">Direct</button>
+              </div>
+            </div>
+
+            <div class="grow-top">
+              <div class="control-info">
+                <div id="fanIcon" class="bulb fan" aria-hidden="true">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M10.827 16.379a6.082 6.082 0 0 1-8.618-7.002l5.412 1.45a6.082 6.082 0 0 1 7.002-8.618l-1.45 5.412a6.082 6.082 0 0 1 8.618 7.002l-5.412-1.45a6.082 6.082 0 0 1-7.002 8.618l1.45-5.412Z"/>
+                    <circle cx="12" cy="12" r="1"/>
+                  </svg>
+                </div>
+                <div>
+                  <label class="control-label" for="fanSlider">12 V Cooling Fan</label>
+                  <span id="fanModeSub" class="control-sub">L298N Ch A (D2) · PWM Chopping</span>
+                </div>
+              </div>
+              <div id="fanReadoutWrap" class="grow-readout">
+                <span id="fanPctVal">0</span><span class="metric-unit">%</span>
+              </div>
+              <input
+                id="fanDirectSwitch"
+                class="switch-input"
+                type="checkbox"
+                role="switch"
+                switch
+                aria-label="Toggle cooling fan direct DC power"
+                hidden
+              >
+            </div>
+
+            <div id="fanPwmControls" class="fan-pwm-controls">
+              <input
+                id="fanSlider"
+                class="pwm-slider fan-slider"
+                type="range"
+                min="0"
+                max="100"
+                step="1"
+                value="0"
+                aria-label="Cooling fan speed percentage"
+              >
+              <div class="presets" role="group" aria-label="Fan speed presets">
+                <button type="button" class="fan-preset-btn preset-btn" data-pct="0">Off</button>
+                <button type="button" class="fan-preset-btn preset-btn" data-pct="40">40%</button>
+                <button type="button" class="fan-preset-btn preset-btn" data-pct="60">60%</button>
+                <button type="button" class="fan-preset-btn preset-btn" data-pct="80">80%</button>
+                <button type="button" class="fan-preset-btn preset-btn" data-pct="100">100%</button>
+              </div>
+              <div class="freq-row">
+                <label class="freq-label" for="fanFreqSlider">PWM Frequency</label>
+                <span class="freq-val"><strong id="fanFreqVal">50</strong> Hz</span>
+              </div>
+              <input
+                id="fanFreqSlider"
+                class="pwm-slider fan-slider freq-slider"
+                type="range"
+                min="30"
+                max="100"
+                step="1"
+                value="50"
+                aria-label="Cooling fan PWM frequency in Hertz"
+              >
+            </div>
+          </div>
+
+          <!-- 03: Water Pump Relay -->
+          <div class="studio-card studio-card-accent" aria-label="Water Pump Relay Control">
+            <div class="card-num-row">
+              <span class="num-pill num-pill-dark">03</span>
+              <span class="pill-dark">230 V AC · D6</span>
+            </div>
+
+            <div class="pump-center">
+              <div id="pumpIcon" class="bulb water bulb-lg" aria-hidden="true">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/>
+                </svg>
+              </div>
+              <div>
+                <label class="control-label" for="pumpSwitch">Water Pump</label>
+                <span id="pumpStateText" class="control-sub">Off · Relay CH1 (IN1)</span>
+              </div>
+            </div>
+
+            <div class="pump-footer">
+              <span class="pump-note">Opto-isolated SRD-05VDC-SL-C · Active-LOW glitch-free boot</span>
+              <input
+                id="pumpSwitch"
+                class="switch-input"
+                type="checkbox"
+                role="switch"
+                switch
+                aria-label="Toggle water pump relay"
+              >
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Editorial Section 3: Chip Memory & Storage Telemetry -->
+      <section class="editorial-section" aria-label="ESP-12E Memory and Storage">
+        <div class="section-head">
+          <div>
+            <span class="eyebrow">03 · SYSTEM RESOURCES</span>
+            <h2>Chip memory &amp; storage health</h2>
+          </div>
+          <span id="memChipBadge" class="pill live">4 MB Flash · v1.2.0</span>
+        </div>
+
+        <div class="mem-grid">
+          <div class="mem-item">
+            <div class="mem-top">
+              <span class="mem-label">RAM (Heap)</span>
+              <strong id="memHeapPct" class="mem-pct">—</strong>
+            </div>
+            <div class="mem-track" aria-hidden="true">
+              <div id="memHeapBar" class="mem-fill mem-heap" style="width:0%"></div>
+            </div>
+            <div id="memHeapSub" class="mem-sub">Waiting…</div>
+          </div>
+
+          <div class="mem-item">
+            <div class="mem-top">
+              <span class="mem-label">Flash (Sketch / OTA)</span>
+              <strong id="memFlashPct" class="mem-pct">—</strong>
+            </div>
+            <div class="mem-track" aria-hidden="true">
+              <div id="memFlashBar" class="mem-fill mem-flash" style="width:0%"></div>
+            </div>
+            <div id="memFlashSub" class="mem-sub">Waiting…</div>
+          </div>
+
+          <div class="mem-item">
+            <div class="mem-top">
+              <span class="mem-label">LittleFS (UI &amp; Logs)</span>
+              <strong id="memFsPct" class="mem-pct">—</strong>
+            </div>
+            <div class="mem-track" aria-hidden="true">
+              <div id="memFsBar" class="mem-fill mem-fs" style="width:0%"></div>
+            </div>
+            <div id="memFsSub" class="mem-sub">Waiting…</div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- PINOUT & WIRING VIEW -->
+    <section id="viewPins" class="editorial-section" role="tabpanel" aria-labelledby="tabPins" hidden>
+      <div class="section-head">
+        <div>
+          <span class="eyebrow">HARDWARE INTERFACE</span>
+          <h2>NodeMCU V3 (ESP-12E) Pin Map</h2>
+        </div>
+        <span class="pill live"><span class="pill-dot"></span>Zero Strapping Conflicts</span>
+      </div>
+
+      <div class="pin-table-wrap">
+        <table class="pin-table" aria-label="GPIO Pin Connections">
+          <thead>
+            <tr>
+              <th>Pin</th>
+              <th>Device</th>
+              <th>Live State</th>
+              <th>Wiring / Notes</th>
+            </tr>
+          </thead>
+          <tbody id="gpioTableBody">
+            <tr><td colspan="4" class="pin-empty">Loading pin map…</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="power-head">Power Rails</div>
+      <div id="powerGrid" class="power-grid"></div>
+    </section>
+
+    <!-- SYSTEM LOGS VIEW -->
+    <section id="viewLogs" class="editorial-section" role="tabpanel" aria-labelledby="tabLogs" hidden>
+      <div class="section-head">
+        <div>
+          <span class="eyebrow">DIAGNOSTICS</span>
+          <h2>Persistent System Logs</h2>
+          <span id="logResetMeta" class="muted-sub">Persistent LittleFS history (up to 500 entries)</span>
+        </div>
+        <div class="btn-row">
+          <button id="refreshLogsBtn" type="button" class="btn-secondary">Refresh</button>
+          <button id="clearLogsBtn" type="button" class="btn-danger">Clear Logs</button>
+        </div>
+      </div>
+
+      <div class="log-filters" role="group" aria-label="Filter log categories">
+        <button type="button" class="log-filter-btn active" data-cat="all">All</button>
+        <button type="button" class="log-filter-btn" data-cat="bootreset">Boot &amp; Reset</button>
+        <button type="button" class="log-filter-btn" data-cat="USER">User</button>
+        <button type="button" class="log-filter-btn" data-cat="NET">Network</button>
+        <button type="button" class="log-filter-btn" data-cat="SENSOR">Sensor</button>
+        <button type="button" class="log-filter-btn" data-cat="ERR">Errors</button>
+      </div>
+
+      <div id="logBox" class="log-box" role="log" aria-live="polite">
+        <div class="pin-empty">Loading logs…</div>
+      </div>
+    </section>
+
+    <footer class="site-footer">
+      <span>NAMAA Hydroponics · ESP-12E Studio Console</span>
+      <span>GitHub Cloud OTA · <code>jauhark/namaa</code></span>
+    </footer>
+
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  </main>
+
+  <script src="/js/chart.js" defer></script>
+  <script src="/js/app.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,6 @@
+{
+  "fw_version": "1.0.1",
+  "fw_url": "https://github.com/jauhark/namaa/releases/download/v1.0.1/firmware.bin",
+  "fs_version": "1.0.0",
+  "fs_url": "https://github.com/jauhark/namaa/releases/download/v1.0.1/littlefs.bin"
+}
