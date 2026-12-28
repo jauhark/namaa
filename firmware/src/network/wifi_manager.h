@@ -44,6 +44,7 @@ private:
     WifiState state_ = WifiState::UNCONFIGURED;
     bool hasEverConnected_ = false;
     bool mdnsStarted_ = false;
+    bool ntpStarted_ = false;
     bool rebootPending_ = false;
     uint8_t reconnectFailures_ = 0;
     uint8_t healthFailures_ = 0;

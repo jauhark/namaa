@@ -30,6 +30,7 @@ constexpr char     MDNS_HOSTNAME[]               = "namaa";        // http://nam
 constexpr char     SETUP_AP_SSID[]               = "NAMAA-Setup";  // Fallback SoftAP SSID
 constexpr uint16_t HTTP_PORT                     = 80;
 constexpr uint32_t SERIAL_BAUD                   = 115200;
+constexpr long     NTP_GMT_OFFSET_SEC            = 19800L;         // UTC+5:30 (IST) for Serial; JSONL stores UTC epoch
 constexpr uint32_t WIFI_RETRY_INTERVAL_MS        = 15000;
 constexpr uint32_t WIFI_STA_FALLBACK_TIMEOUT_MS  = 25000;          // Enter Setup AP if STA fails at boot
 constexpr uint8_t  WIFI_MAX_RETRIES_BEFORE_RESET = 5;              // Self-reset after 5 failed reconnects (~75 s)

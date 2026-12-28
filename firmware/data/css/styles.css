@@ -1373,7 +1373,7 @@ code {
 
 .log-line {
   display: grid;
-  grid-template-columns: 56px 64px 1fr;
+  grid-template-columns: 118px 64px 1fr;
   gap: 0.6rem;
   padding: 0.38rem 0.5rem;
   margin-bottom: 0.25rem;

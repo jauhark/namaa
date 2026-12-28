@@ -438,6 +438,16 @@
     }
   }
 
+  function formatLogTime(entry) {
+    if (entry && typeof entry.ts === 'number' && entry.ts >= 1700000000) {
+      const d = new Date(entry.ts * 1000);
+      const mon = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][d.getMonth()];
+      const pad = (n) => String(n).padStart(2, '0');
+      return `${pad(d.getDate())} ${mon} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+    }
+    return `+${entry.t}s`;
+  }
+
   function renderLogList() {
     const filtered = logEntries.filter((e) => {
       const cat = e.c || 'NET';
@@ -459,7 +469,7 @@
 
       const t = document.createElement('span');
       t.className = 'log-time';
-      t.textContent = `+${e.t}s`;
+      t.textContent = formatLogTime(e);
 
       const lvl = document.createElement('span');
       lvl.className = `log-lvl ${cat}`;

@@ -4,11 +4,13 @@
 #include <LittleFS.h>
 #include <stdarg.h>
 #include <stdio.h>
+#include <time.h>
 
 namespace AppLog {
 namespace {
-constexpr size_t kTrimThreshold = kMaxPersistedLines + 50;
-constexpr char   kTempLogPath[] = "/logs.tmp";
+constexpr size_t kTrimThreshold   = kMaxPersistedLines + 50;
+constexpr char   kTempLogPath[]   = "/logs.tmp";
+constexpr time_t kMinValidEpoch   = 1700000000L;  // Nov 2023+ confirms NTP sync
 
 bool gFsReady = false;
 size_t gLineCount = 0;
@@ -70,18 +72,32 @@ void writeLog(LogCategory cat, const char* fmt, va_list args) {
     msg[sizeof(msg) - 1] = '\0';
 
     const uint32_t uptimeSec = millis() / 1000UL;
+    const time_t nowEpoch = time(nullptr);
+    const bool hasWallClock = (nowEpoch >= kMinValidEpoch);
     const char* tag = categoryName(cat);
 
-    Serial.printf("[%lus] [%s] %s\n", static_cast<unsigned long>(uptimeSec), tag, msg);
+    if (hasWallClock) {
+        struct tm tmInfo{};
+        localtime_r(&nowEpoch, &tmInfo);
+        char tsBuf[20];
+        strftime(tsBuf, sizeof(tsBuf), "%Y-%m-%d %H:%M:%S", &tmInfo);
+        Serial.printf("[%s] [%s] %s\n", tsBuf, tag, msg);
+    } else {
+        Serial.printf("[%lus] [%s] %s\n", static_cast<unsigned long>(uptimeSec), tag, msg);
+    }
 
     if (!gFsReady) {
         return;
     }
 
     String line;
-    line.reserve(148);
+    line.reserve(168);
     line += F("{\"t\":");
     line += String(uptimeSec);
+    if (hasWallClock) {
+        line += F(",\"ts\":");
+        line += String(static_cast<unsigned long>(nowEpoch));
+    }
     line += F(",\"c\":\"");
     line += tag;
     line += F("\",\"m\":\"");

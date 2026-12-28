@@ -3,6 +3,7 @@
 #include <ESP8266WiFi.h>
 #include <ESP8266mDNS.h>
 #include <string.h>
+#include <time.h>
 #include "config.h"
 #include "storage/log_service.h"
 
@@ -226,6 +227,11 @@ void WifiManager::update() {
                 MDNS.addService("http", "tcp", HTTP_PORT);
                 mdnsStarted_ = true;
                 AppLog::net("mDNS ready at http://%s.local/", MDNS_HOSTNAME);
+            }
+            if (!ntpStarted_) {
+                configTime(NTP_GMT_OFFSET_SEC, 0, "pool.ntp.org", "time.google.com", "time.nist.gov");
+                ntpStarted_ = true;
+                AppLog::net("NTP time sync started");
             }
         }
         if (mdnsStarted_) {
