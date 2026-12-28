@@ -10,7 +10,8 @@
 #include "storage/log_service.h"
 
 namespace {
-constexpr uint16_t kTlsRxBufSize = 4096;
+// GitHub CDN sends full 16 KB TLS records without MFLN; keep RX at 16384 and TX tiny (512)
+constexpr uint16_t kTlsRxBufSize = 16384;
 constexpr uint16_t kTlsTxBufSize = 512;
 
 bool parseSemver(const String& ver, uint16_t& major, uint16_t& minor, uint16_t& patch) {
