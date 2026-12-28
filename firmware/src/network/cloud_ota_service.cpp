@@ -248,6 +248,7 @@ void CloudOtaService::performUpdate() {
     BearSSL::WiFiClientSecure client;
     client.setInsecure();
     client.setBufferSizes(kTlsRxBufSize, kTlsTxBufSize);
+    client.setTimeout(15000);
 
     ESPhttpUpdate.setFollowRedirects(HTTPC_STRICT_FOLLOW_REDIRECTS);
     ESPhttpUpdate.rebootOnUpdate(false);

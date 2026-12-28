@@ -29,7 +29,7 @@ jobs:
           pio run -e nodemcuv2_ota
           pio run -e nodemcuv2_ota -t buildfs
 
-      - name: Generate manifest.json from include/version.h
+      - name: Compress OTA images & generate manifest.json
         shell: bash
         run: |
           TAG="${GITHUB_REF_NAME}"
@@ -37,14 +37,15 @@ jobs:
           FS_VER=$(grep -oP 'FILESYSTEM_VERSION\[\]\s*=\s*"\K[^"]+' firmware/include/version.h)
           REPO="${GITHUB_REPOSITORY}"
           mkdir -p release_assets
-          cp firmware/.pio/build/nodemcuv2_ota/firmware.bin release_assets/firmware.bin
-          cp firmware/.pio/build/nodemcuv2_ota/littlefs.bin release_assets/littlefs.bin
+          gzip -9 -c firmware/.pio/build/nodemcuv2_ota/firmware.bin > release_assets/firmware.bin.gz
+          gzip -9 -c firmware/.pio/build/nodemcuv2_ota/littlefs.bin > release_assets/littlefs.bin.gz
+          ls -lh release_assets/
           cat > release_assets/manifest.json <<EOF
           {
             "fw_version": "${FW_VER}",
-            "fw_url": "https://github.com/${REPO}/releases/download/${TAG}/firmware.bin",
+            "fw_url": "https://github.com/${REPO}/releases/download/${TAG}/firmware.bin.gz",
             "fs_version": "${FS_VER}",
-            "fs_url": "https://github.com/${REPO}/releases/download/${TAG}/littlefs.bin"
+            "fs_url": "https://github.com/${REPO}/releases/download/${TAG}/littlefs.bin.gz"
           }
           EOF
           cat release_assets/manifest.json
@@ -54,6 +55,6 @@ jobs:
         with:
           generate_release_notes: true
           files: |
-            release_assets/firmware.bin
-            release_assets/littlefs.bin
+            release_assets/firmware.bin.gz
+            release_assets/littlefs.bin.gz
             release_assets/manifest.json
