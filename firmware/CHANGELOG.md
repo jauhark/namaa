@@ -4,6 +4,7 @@ Tracks every `FIRMWARE_VERSION` and `FILESYSTEM_VERSION` change (defined in `inc
 
 | Date | Firmware | Filesystem | Summary |
 |---|---|---|---|
+| 2026-12-29 | `1.2.3` | `1.2.1` | Hardened Wi-Fi reliability: disabled ESP8266 modem sleep (`WIFI_NONE_SLEEP`), added active 60 s gateway/DNS zombie-link watchdog (auto-resets after 3 consecutive failures), and added 5 min auto-retry from idle `NAMAA-Setup` AP back to STA. |
 | 2026-12-29 | `1.2.2` | `1.2.1` | Safety lock: 230 V AC water pump relay (`D6`) is now guaranteed OFF on every boot, reset, self-reset, and OTA firmware update (never persisted ON in EEPROM). |
 | 2026-12-29 | `1.2.1` | `1.2.1` | Converted UI into a clean Zentara-styled ESP-12E dev panel: removed product photos & intro/marketing copy, added dedicated temperature/humidity visual (`/img/climate-visual.jpg`), and added automatic cleanup of obsolete GitHub Actions runs in `release.yml`. |
 | 2026-12-28 | `1.2.0` | `1.2.0` | Full-fledged website UI revamp inspired by Zentara: full-width editorial layout, floating cobalt 3D hero banner with frosted-glass navbar & live climate card, bespoke WebP artwork served from `/img/`, numbered actuator cards, and full-width ESP-12E memory & Cloud OTA sections. |

@@ -33,6 +33,9 @@ constexpr uint32_t SERIAL_BAUD                   = 115200;
 constexpr uint32_t WIFI_RETRY_INTERVAL_MS        = 15000;
 constexpr uint32_t WIFI_STA_FALLBACK_TIMEOUT_MS  = 25000;          // Enter Setup AP if STA fails at boot
 constexpr uint8_t  WIFI_MAX_RETRIES_BEFORE_RESET = 5;              // Self-reset after 5 failed reconnects (~75 s)
+constexpr uint32_t WIFI_HEALTH_CHECK_INTERVAL_MS = 60000;          // Active gateway/DNS probe every 60 s
+constexpr uint8_t  WIFI_HEALTH_MAX_FAILURES      = 3;              // Self-reset after 3 failed probes (~3 min)
+constexpr uint32_t WIFI_SETUP_AP_RETRY_MS        = 300000;         // Auto-retry STA from idle Setup AP every 5 min
 constexpr uint32_t SETUP_BUTTON_HOLD_MS          = 4000;           // Hold FLASH (GPIO0) 4 s for Setup AP
 constexpr uint32_t DHT_READ_INTERVAL_MS          = 2500;           // DHT22 requires >= 2 s between reads
 

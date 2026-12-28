@@ -81,14 +81,17 @@ void WifiManager::begin() {
 void WifiManager::startSta() {
     WiFi.softAPdisconnect(true);
     WiFi.mode(WIFI_STA);
+    WiFi.setSleepMode(WIFI_NONE_SLEEP);  // Keep radio awake for reliable ARP/mDNS/HTTP/OTA
     WiFi.setAutoReconnect(true);
     WiFi.persistent(false);
     WiFi.hostname(MDNS_HOSTNAME);
 
     state_ = WifiState::CONNECTING;
     reconnectFailures_ = 0;
+    healthFailures_ = 0;
     bootConnectStartMs_ = millis();
     lastAttemptMs_ = bootConnectStartMs_;
+    lastHealthCheckMs_ = bootConnectStartMs_;
 
     AppLog::net("STA connecting to '%s'...", creds_.ssid);
     WiFi.begin(creds_.ssid, creds_.password);
@@ -103,6 +106,7 @@ void WifiManager::enterSetupAp() {
     const char* apPass = (strlen(SETUP_AP_PASSWORD) >= 8) ? SETUP_AP_PASSWORD : nullptr;
     WiFi.softAP(SETUP_AP_SSID, apPass);
     state_ = WifiState::SETUP_AP;
+    setupApEnteredMs_ = millis();
 
     AppLog::net("Setup AP '%s' active at http://%s/",
                 SETUP_AP_SSID,
@@ -160,6 +164,29 @@ bool WifiManager::isTargetSsidVisible() const {
     return found;
 }
 
+bool WifiManager::isLinkHealthy() const {
+    const IPAddress gw = WiFi.gatewayIP();
+    if (gw != IPAddress(0, 0, 0, 0)) {
+        WiFiClient probe;
+        probe.setTimeout(1200);
+        if (probe.connect(gw, 80) || probe.connect(gw, 53)) {
+            probe.stop();
+            return true;
+        }
+    }
+    IPAddress resolved;
+    return WiFi.hostByName("github.com", resolved) == 1;
+}
+
+void WifiManager::triggerSelfReset(const char* reason) {
+    AppLog::reset("Auto-reset: %s — saving state", reason);
+    if (onBeforeSelfReset_) {
+        onBeforeSelfReset_();
+    }
+    delay(200);
+    ESP.restart();
+}
+
 void WifiManager::update() {
     if (rebootPending_ && static_cast<int32_t>(millis() - rebootAtMs_) >= 0) {
         ESP.restart();
@@ -168,7 +195,17 @@ void WifiManager::update() {
 
     checkSetupButton();
 
-    if (state_ == WifiState::SETUP_AP || !isConfigured()) {
+    if (!isConfigured()) {
+        return;
+    }
+
+    if (state_ == WifiState::SETUP_AP) {
+        // Never stay stuck in Setup AP forever if router was briefly unavailable
+        if (WiFi.softAPgetStationNum() == 0 &&
+            (millis() - setupApEnteredMs_) >= WIFI_SETUP_AP_RETRY_MS) {
+            AppLog::net("Setup AP idle 5 min — retrying STA '%s'", creds_.ssid);
+            startSta();
+        }
         return;
     }
 
@@ -180,6 +217,8 @@ void WifiManager::update() {
             state_ = WifiState::CONNECTED;
             hasEverConnected_ = true;
             reconnectFailures_ = 0;
+            healthFailures_ = 0;
+            lastHealthCheckMs_ = millis();
             AppLog::net("Wi-Fi connected: http://%s/ (RSSI %d dBm)",
                         WiFi.localIP().toString().c_str(),
                         WiFi.RSSI());
@@ -192,12 +231,30 @@ void WifiManager::update() {
         if (mdnsStarted_) {
             MDNS.update();
         }
+
+        // Active zombie-link watchdog: catches WL_CONNECTED with dead ARP/gateway
+        if ((millis() - lastHealthCheckMs_) >= WIFI_HEALTH_CHECK_INTERVAL_MS) {
+            lastHealthCheckMs_ = millis();
+            if (isLinkHealthy()) {
+                healthFailures_ = 0;
+            } else {
+                ++healthFailures_;
+                AppLog::net("Wi-Fi health probe failed (%u/%u)",
+                            healthFailures_,
+                            WIFI_HEALTH_MAX_FAILURES);
+                if (healthFailures_ >= WIFI_HEALTH_MAX_FAILURES) {
+                    triggerSelfReset("Wi-Fi zombie link (gateway/DNS unreachable)");
+                    return;
+                }
+            }
+        }
         return;
     }
 
     if (state_ == WifiState::CONNECTED) {
         state_ = WifiState::DISCONNECTED;
         reconnectFailures_ = 0;
+        healthFailures_ = 0;
         lastAttemptMs_ = millis();
         AppLog::net("Wi-Fi dropped (%s) — starting reconnect watchdog", statusReason(rawStatus));
     }
@@ -221,14 +278,13 @@ void WifiManager::update() {
 
         if (hasEverConnected_ && reconnectFailures_ >= WIFI_MAX_RETRIES_BEFORE_RESET) {
             const bool ssidVisible = isTargetSsidVisible();
-            AppLog::reset("Auto-reset: Wi-Fi stuck offline (%s visible=%s) — saving state",
-                          creds_.ssid,
-                          ssidVisible ? "yes" : "no");
-            if (onBeforeSelfReset_) {
-                onBeforeSelfReset_();
-            }
-            delay(200);
-            ESP.restart();
+            char msg[96];
+            snprintf(msg,
+                     sizeof(msg),
+                     "Wi-Fi stuck offline (%s visible=%s)",
+                     creds_.ssid,
+                     ssidVisible ? "yes" : "no");
+            triggerSelfReset(msg);
             return;
         }
 

@@ -35,6 +35,8 @@ private:
     void startSta();
     void checkSetupButton();
     bool isTargetSsidVisible() const;
+    bool isLinkHealthy() const;
+    void triggerSelfReset(const char* reason);
 
     std::function<void()> onBeforeSelfReset_;
     WifiConfigStore store_;
@@ -44,8 +46,11 @@ private:
     bool mdnsStarted_ = false;
     bool rebootPending_ = false;
     uint8_t reconnectFailures_ = 0;
+    uint8_t healthFailures_ = 0;
     uint32_t bootConnectStartMs_ = 0;
     uint32_t lastAttemptMs_ = 0;
+    uint32_t lastHealthCheckMs_ = 0;
+    uint32_t setupApEnteredMs_ = 0;
     uint32_t rebootAtMs_ = 0;
     uint32_t buttonPressStartMs_ = 0;
 };
