@@ -127,7 +127,10 @@ void setup() {
         gCloudOta,
         fsReady,
         gSavedState.selfResetCount,
-        []() { gStatusLed.notifyCommActivity(); });
+        []() {
+            gStatusLed.notifyCommActivity();
+            gWifi.notifyTraffic();
+        });
     gServer = &serverInstance;
     gServer->begin();
 }

@@ -83,9 +83,8 @@ void WebServer::begin() {
     // Static web UI routes served from firmware/data/ via LittleFS
     server_.on("/", HTTP_GET, [this]() { notifyActivity(); handleRoot(); });
     if (fsReady_) {
-        server_.serveStatic("/css/", LittleFS, "/css/", "max-age=3600");
-        server_.serveStatic("/js/", LittleFS, "/js/", "max-age=3600");
-        server_.serveStatic("/img/", LittleFS, "/img/", "max-age=86400");
+        server_.serveStatic("/css/", LittleFS, "/css/", "max-age=86400");
+        server_.serveStatic("/js/", LittleFS, "/js/", "max-age=86400");
     }
 
     server_.onNotFound([this]() { handleNotFound(); });
@@ -118,8 +117,17 @@ void WebServer::handleRoot() {
 void WebServer::handleStatus() {
     const DhtReading& r = dht_.reading();
     const CloudOtaStatus& cota = cloudOta_.status();
-    FSInfo fsInfo{};
-    const bool hasFsInfo = fsReady_ && LittleFS.info(fsInfo);
+
+    // Cache LittleFS.info() for 30 s so status polls never walk Flash metadata every 3 s
+    const uint32_t now = millis();
+    if (fsReady_ && (lastFsInfoMs_ == 0 || (now - lastFsInfoMs_) >= 30000UL)) {
+        FSInfo fsInfo{};
+        if (LittleFS.info(fsInfo)) {
+            cachedFsUsed_ = fsInfo.usedBytes;
+            cachedFsTotal_ = fsInfo.totalBytes;
+        }
+        lastFsInfoMs_ = now;
+    }
 
     String json;
     json.reserve(768);
@@ -176,9 +184,9 @@ void WebServer::handleStatus() {
     json += F(",\"flash_chip_size\":");
     json += String(ESP.getFlashChipRealSize());
     json += F(",\"fs_used\":");
-    json += String(hasFsInfo ? fsInfo.usedBytes : 0);
+    json += String(cachedFsUsed_);
     json += F(",\"fs_total\":");
-    json += String(hasFsInfo ? fsInfo.totalBytes : 0);
+    json += String(cachedFsTotal_);
     json += F("},\"dht\":{\"ok\":");
     json += r.valid ? F("true") : F("false");
     if (r.valid) {
@@ -480,6 +488,7 @@ void WebServer::handleLogs() {
 void WebServer::handleLogsClear() {
     AppLog::clear();
     AppLog::user("Logs cleared by user");
+    lastFsInfoMs_ = 0;  // Refresh LittleFS usage on next status poll
     server_.send(200, F("application/json"), F("{\"ok\":true}"));
 }
 

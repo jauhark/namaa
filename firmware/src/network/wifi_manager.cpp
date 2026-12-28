@@ -165,18 +165,17 @@ bool WifiManager::isTargetSsidVisible() const {
     return found;
 }
 
+void WifiManager::notifyTraffic() {
+    lastHealthCheckMs_ = millis();
+    healthFailures_ = 0;
+}
+
 bool WifiManager::isLinkHealthy() const {
-    const IPAddress gw = WiFi.gatewayIP();
-    if (gw != IPAddress(0, 0, 0, 0)) {
-        WiFiClient probe;
-        probe.setTimeout(1200);
-        if (probe.connect(gw, 80) || probe.connect(gw, 53)) {
-            probe.stop();
-            return true;
-        }
+    if (WiFi.gatewayIP() == IPAddress(0, 0, 0, 0)) {
+        return false;
     }
     IPAddress resolved;
-    return WiFi.hostByName("github.com", resolved) == 1;
+    return WiFi.hostByName("pool.ntp.org", resolved) == 1;
 }
 
 void WifiManager::triggerSelfReset(const char* reason) {

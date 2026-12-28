@@ -4,6 +4,7 @@ Tracks every `FIRMWARE_VERSION` and `FILESYSTEM_VERSION` change (defined in `inc
 
 | Date | Firmware | Filesystem | Summary |
 |---|---|---|---|
+| 2026-12-29 | `1.2.5` | `1.2.3` | Performance overhaul: removed blocking TCP gateway probe (now skips health probe during active HTTP traffic + uses fast UDP DNS when idle), cached `LittleFS.info()` for 30 s, removed 3 JPEG image requests, stripped `backdrop-filter` blur & halved CSS size, added in-flight fetch guard, and stopped 2.5 s `/api/logs` polling spam. |
 | 2026-12-29 | `1.2.4` | `1.2.2` | Added automatic NTP time sync on Wi-Fi connect and persisted UTC epoch timestamps (`ts`) in `/logs.jsonl` (rendered as local `DD MMM HH:MM:SS` in the Logs tab, with `+Xs` uptime fallback before sync). |
 | 2026-12-29 | `1.2.3` | `1.2.1` | Hardened Wi-Fi reliability: disabled ESP8266 modem sleep (`WIFI_NONE_SLEEP`), added active 60 s gateway/DNS zombie-link watchdog (auto-resets after 3 consecutive failures), and added 5 min auto-retry from idle `NAMAA-Setup` AP back to STA. |
 | 2026-12-29 | `1.2.2` | `1.2.1` | Safety lock: 230 V AC water pump relay (`D6`) is now guaranteed OFF on every boot, reset, self-reset, and OTA firmware update (never persisted ON in EEPROM). |

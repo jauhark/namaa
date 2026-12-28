@@ -1,5 +1,5 @@
 (() => {
-  const POLL_INTERVAL_MS = 2500;
+  const POLL_INTERVAL_MS = 3000;
   const MAX_LOCAL_SAMPLES = 60;
   const SLIDER_THROTTLE_MS = 80;
 
@@ -92,6 +92,7 @@
   let zoomFit = false;
   let history = [];
   let fanPwmEnabled = true;
+  let statusBusy = false;
 
   const dragging = { grow: false, fan: false, fanFreq: false };
 
@@ -702,6 +703,8 @@
   }
 
   async function fetchStatus() {
+    if (statusBusy) return;
+    statusBusy = true;
     try {
       const res = await fetch('/api/status', { cache: 'no-store' });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
@@ -715,7 +718,6 @@
       if (!dragging.grow && typeof data.grow_led_pct === 'number') renderGrowLed(data.grow_led_pct);
       renderDht(data.dht);
       if (activeView === 'pins') renderPinTable();
-      if (activeView === 'logs') fetchLogs();
 
       dom.ipVal.textContent = data.ip || '—';
       dom.rssiVal.textContent =
@@ -746,6 +748,8 @@
       }
     } catch {
       dom.toast.textContent = 'Connection lost — retrying…';
+    } finally {
+      statusBusy = false;
     }
   }
 

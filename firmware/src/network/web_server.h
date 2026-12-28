@@ -52,6 +52,9 @@ private:
     CloudOtaService& cloudOta_;
     bool fsReady_ = false;
     uint16_t selfResetCount_ = 0;
+    size_t cachedFsUsed_ = 0;
+    size_t cachedFsTotal_ = 0;
+    uint32_t lastFsInfoMs_ = 0;
     std::function<void()> onCommActivity_;
     ESP8266WebServer server_{HTTP_PORT};
 };

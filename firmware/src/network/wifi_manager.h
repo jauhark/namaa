@@ -30,6 +30,7 @@ public:
 
     bool saveCredentialsAndReboot(const String& ssid, const String& password);
     void enterSetupAp();
+    void notifyTraffic();
 
 private:
     void startSta();
